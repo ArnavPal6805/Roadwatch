@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadWatch - Reports & Analytics</title>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="static/styles/main.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>RoadWatch</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/reports" class="nav-link active">Reports</a>
+                <a href="/prediction" class="nav-link">Prediction</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="reports-main">
+        <div class="reports-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1><i class="fas fa-chart-bar"></i> Accident Reports & Analytics</h1>
+                <p>Comprehensive analysis and insights from road accident data</p>
+                <div class="header-actions">
+                    <button id="refresh-data" class="btn-primary">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                    <button id="export-report" class="btn-secondary">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Key Metrics Overview -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-car-crash"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Total Accidents</h3>
+                        <div class="metric-value" id="total-accidents-metric">12,450</div>
+                        <div class="metric-change positive">+3.2% from last month</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Fatal Accidents</h3>
+                        <div class="metric-value" id="fatal-accidents-metric">324</div>
+                        <div class="metric-change negative">-8.1% from last month</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Active Hotspots</h3>
+                        <div class="metric-value" id="hotspots-metric">45</div>
+                        <div class="metric-change neutral">No change</div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Safety Score</h3>
+                        <div class="metric-value" id="safety-score-metric">78.5</div>
+                        <div class="metric-change positive">+2.3 from last month</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Accident Trends (Last 12 Months)</h3>
+                            <select id="trend-period" class="chart-filter">
+                                <option value="12">Last 12 Months</option>
+                                <option value="6">Last 6 Months</option>
+                                <option value="3">Last 3 Months</option>
+                            </select>
+                        </div>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-pie"></i> Severity Distribution</h3>
+                        </div>
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-cloud-rain"></i> Weather Impact Analysis</h3>
+                        </div>
+                        <canvas id="weatherChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-clock"></i> Time-based Patterns</h3>
+                        </div>
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Reports -->
+            <div class="detailed-reports">
+                <div class="report-tabs">
+                    <button class="tab-button active" data-tab="hotspots">Hotspot Analysis</button>
+                    <button class="tab-button" data-tab="weather">Weather Correlation</button>
+                    <button class="tab-button" data-tab="temporal">Temporal Patterns</button>
+                    <button class="tab-button" data-tab="severity">Severity Insights</button>
+                </div>
+                
+                <div id="hotspots-tab" class="tab-content active">
+                    <h3><i class="fas fa-fire"></i> Top 10 Accident Hotspots</h3>
+                    <div class="report-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Accidents</th>
+                                    <th>Avg Severity</th>
+                                    <th>Risk Level</th>
+                                    <th>Action Needed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hotspots-table">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="weather-tab" class="tab-content">
+                    <h3><i class="fas fa-cloud"></i> Weather Impact Analysis</h3>
+                    <div class="weather-insights">
+                        <div class="insight-item">
+                            <h4>Rainy Conditions</h4>
+                            <p>Accidents increase by <strong>45%</strong> during rainy weather</p>
+                            <div class="insight-bar">
+                                <div class="bar-fill" style="width: 45%;"></div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <h4>Foggy Conditions</h4>
+                            <p>Accidents increase by <strong>62%</strong> in foggy conditions</p>
+                            <div class="insight-bar">
+                                <div class="bar-fill" style="width: 62%;"></div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <h4>Snow/Ice</h4>
+                            <p>Accidents increase by <strong>78%</strong> during snow/ice</p>
+                            <div class="insight-bar">
+                                <div class="bar-fill" style="width: 78%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="temporal-tab" class="tab-content">
+                    <h3><i class="fas fa-calendar-alt"></i> Temporal Accident Patterns</h3>
+                    <div class="temporal-grid">
+                        <div class="temporal-item">
+                            <h4>Peak Hours</h4>
+                            <ul>
+                                <li><strong>8:00 AM</strong> - Morning rush hour</li>
+                                <li><strong>5:30 PM</strong> - Evening rush hour</li>
+                                <li><strong>11:00 PM</strong> - Late night incidents</li>
+                            </ul>
+                        </div>
+                        <div class="temporal-item">
+                            <h4>High-Risk Days</h4>
+                            <ul>
+                                <li><strong>Friday</strong> - Weekend traffic surge</li>
+                                <li><strong>Monday</strong> - Post-weekend fatigue</li>
+                                <li><strong>Holiday Weekends</strong> - Increased travel</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="severity-tab" class="tab-content">
+                    <h3><i class="fas fa-exclamation-circle"></i> Severity Analysis</h3>
+                    <div class="severity-insights">
+                        <div class="severity-breakdown">
+                            <div class="severity-item low">
+                                <div class="severity-label">Low Severity</div>
+                                <div class="severity-count">6,240 (50.1%)</div>
+                            </div>
+                            <div class="severity-item medium">
+                                <div class="severity-label">Medium Severity</div>
+                                <div class="severity-count">4,380 (35.2%)</div>
+                            </div>
+                            <div class="severity-item high">
+                                <div class="severity-label">High Severity</div>
+                                <div class="severity-count">1,506 (12.1%)</div>
+                            </div>
+                            <div class="severity-item critical">
+                                <div class="severity-label">Critical Severity</div>
+                                <div class="severity-count">324 (2.6%)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="static/js/reports.js"></script>
+</body>
+</html>

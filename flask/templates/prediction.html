@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadWatch - Risk Prediction</title>
+    <link rel="stylesheet" href="static/styles/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>RoadWatch</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/prediction" class="nav-link active">Prediction</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="reports-main">
+        <div class="reports-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-crystal-ball"></i> Risk Prediction Dashboard</h1>
+                    <p>Advanced predictive analytics for proactive road safety management</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="refreshPredictions()">
+                        <i class="fas fa-refresh"></i> Refresh Models
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportPredictions()">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Predict Panel -->
+            <div class="predict-panel" style="margin:16px 0;padding:12px;border:1px solid #e5e7eb;border-radius:8px;background:#0f172a;">
+                <h3 style="margin:0 0 8px 0;color:#e2e8f0;">Quick Predict</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <!-- Location preset fills lat/lng/state automatically -->
+                    <select id="predict-location" style="padding:6px;width:220px;">
+                        <option value="">Select location preset</option>
+                        <option value="40.7128,-74.0060,NY">New York, NY</option>
+                        <option value="34.0522,-118.2437,CA">Los Angeles, CA</option>
+                        <option value="41.8781,-87.6298,IL">Chicago, IL</option>
+                        <option value="29.7604,-95.3698,TX">Houston, TX</option>
+                        <option value="33.4484,-112.0740,AZ">Phoenix, AZ</option>
+                        <option value="39.7392,-104.9903,CO">Denver, CO</option>
+                        <option value="47.6062,-122.3321,WA">Seattle, WA</option>
+                        <option value="25.7617,-80.1918,FL">Miami, FL</option>
+                        <option value="37.7749,-122.4194,CA">San Francisco, CA</option>
+                        <option value="32.7767,-96.7970,TX">Dallas, TX</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+
+                    <!-- Lat/Lng become editable only for Custom -->
+                    <input id="predict-lat" placeholder="lat" style="padding:6px;width:120px;" disabled />
+                    <input id="predict-lng" placeholder="lng" style="padding:6px;width:120px;" disabled />
+
+                    <!-- Month dropdown -->
+                    <select id="predict-month" style="width:160px;padding:6px;">
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+
+                    <!-- Hour dropdown -->
+                    <select id="predict-hour" style="width:130px;padding:6px;">
+                        <option value="0">00:00</option>
+                        <option value="1">01:00</option>
+                        <option value="2">02:00</option>
+                        <option value="3">03:00</option>
+                        <option value="4">04:00</option>
+                        <option value="5">05:00</option>
+                        <option value="6">06:00</option>
+                        <option value="7">07:00</option>
+                        <option value="8">08:00</option>
+                        <option value="9">09:00</option>
+                        <option value="10">10:00</option>
+                        <option value="11">11:00</option>
+                        <option value="12">12:00</option>
+                        <option value="13">13:00</option>
+                        <option value="14">14:00</option>
+                        <option value="15">15:00</option>
+                        <option value="16">16:00</option>
+                        <option value="17">17:00</option>
+                        <option value="18">18:00</option>
+                        <option value="19">19:00</option>
+                        <option value="20">20:00</option>
+                        <option value="21">21:00</option>
+                        <option value="22">22:00</option>
+                        <option value="23">23:00</option>
+                    </select>
+
+                    <!-- State dropdown -->
+                    <select id="predict-state" style="width:120px;padding:6px;">
+                        <option value="">State</option>
+                        <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option>
+                        <option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option>
+                        <option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option>
+                        <option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option>
+                        <option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option>
+                        <option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option>
+                        <option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option>
+                        <option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option>
+                        <option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option>
+                        <option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option>
+                    </select>
+
+                    <button class="btn btn-primary" onclick="predictFromUI()">Predict</button>
+                </div>
+                <pre id="predict-output" style="margin-top:8px;background:#0b1220;color:#e2e8f0;padding:8px;border-radius:6px;min-height:40px;">No prediction yet</pre>
+            </div>
+
+            <!-- Prediction Summary Cards -->
+            <div class="prediction-summary">
+                <div class="summary-card risk-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #dc3545 0%, #e55c6d 100%);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>High Risk Zones</h3>
+                        <div class="card-value">7</div>
+                        <div class="card-description">Areas requiring immediate attention</div>
+                    </div>
+                </div>
+
+                <div class="summary-card forecast-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ffc107 0%, #ffd43b 100%);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>30-Day Forecast</h3>
+                        <div class="card-value">92%</div>
+                        <div class="card-description">Model confidence level</div>
+                    </div>
+                </div>
+
+                <div class="summary-card prevention-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #28a745 0%, #34d058 100%);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Prevention Score</h3>
+                        <div class="card-value">8.4/10</div>
+                        <div class="card-description">Current safety measures effectiveness</div>
+                    </div>
+                </div>
+
+                <div class="summary-card trend-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #6f42c1 0%, #8a63d2 100%);">
+                        <i class="fas fa-trending-down"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Risk Trend</h3>
+                        <div class="card-value">-12%</div>
+                        <div class="card-description">Decreasing compared to last month</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction Charts -->
+            <div class="prediction-charts">
+                <div class="chart-row">
+                    <!-- Risk Forecast Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Risk Forecast - Next 30 Days</h3>
+                            <select class="chart-filter" id="forecastType">
+                                <option value="overall">Overall Risk</option>
+                                <option value="weather">Weather-Related</option>
+                                <option value="traffic">Traffic-Related</option>
+                                <option value="infrastructure">Infrastructure</option>
+                            </select>
+                        </div>
+                        <canvas id="riskForecastChart"></canvas>
+                    </div>
+
+                    <!-- Zone Risk Distribution -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Zone Risk Distribution</h3>
+                            <select class="chart-filter" id="zoneTimeframe">
+                                <option value="current">Current</option>
+                                <option value="week">Next Week</option>
+                                <option value="month">Next Month</option>
+                            </select>
+                        </div>
+                        <canvas id="zoneRiskChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <!-- Predictive Factors -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Key Predictive Factors</h3>
+                            <button class="btn btn-sm" onclick="updateFactorsChart()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                        <canvas id="predictiveFactorsChart"></canvas>
+                    </div>
+
+                    <!-- Model Performance -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Model Performance Metrics</h3>
+                            <select class="chart-filter" id="modelMetric">
+                                <option value="accuracy">Accuracy</option>
+                                <option value="precision">Precision</option>
+                                <option value="recall">Recall</option>
+                                <option value="f1score">F1 Score</option>
+                            </select>
+                        </div>
+                        <canvas id="modelPerformanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Zones Table -->
+            <div class="risk-zones-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-map-marked-alt"></i> High-Risk Zone Analysis</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" onclick="viewOnMap()">
+                            <i class="fas fa-map"></i> View on Map
+                        </button>
+                        <button class="btn btn-primary" onclick="generateRecommendations()">
+                            <i class="fas fa-lightbulb"></i> Get Recommendations
+                        </button>
+                    </div>
+                </div>
+
+                <div class="risk-zones-grid">
+<!-- truncated for brevity -->
+                </div>
+            </div>
+
+            <!-- ML Model Information -->
+            <div class="model-info-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-brain"></i> Machine Learning Model Information</h2>
+                    <button class="btn btn-secondary" onclick="showModelDetails()">
+                        <i class="fas fa-info-circle"></i> Model Details
+                    </button>
+                </div>
+
+                <div class="model-grid">
+                    <div class="model-card">
+                        <h4>Primary Prediction Model</h4>
+                        <div class="model-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Algorithm:</span>
+                                <span class="stat-value">Random Forest Ensemble</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Accuracy:</span>
+                                <span class="stat-value">92.3%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Last Updated:</span>
+                                <span class="stat-value">2 hours ago</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Training Data:</span>
+                                <span class="stat-value">500K+ incidents</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/prediction.js"></script>
+</body>
+</html>
