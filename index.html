@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadWatch - Accident Analysis & Prediction</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles/main.css">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <img src="logo.png" alt="RoadWatch Logo" class="nav-logo">
+                <h1>RoadWatch</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link active">Dashboard</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="prediction.html" class="nav-link">Prediction</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Sidebar with Filters -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-filter"></i> Filters</h2>
+            </div>
+            
+            <div class="filter-section">
+                <h3>Time Range</h3>
+                <div class="filter-group">
+                    <label for="start-date">Start Date:</label>
+                    <input type="date" id="start-date" class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <label for="end-date">End Date:</label>
+                    <input type="date" id="end-date" class="filter-input">
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Severity</h3>
+                <div class="filter-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="severity-1" checked>
+                        <span class="severity-1">Low</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="severity-2" checked>
+                        <span class="severity-2">Medium</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="severity-3" checked>
+                        <span class="severity-3">High</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="severity-4" checked>
+                        <span class="severity-4">Critical</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Weather Conditions</h3>
+                <div class="filter-group">
+                    <select id="weather-filter" class="filter-select" multiple>
+                        <option value="clear">Clear</option>
+                        <option value="cloudy">Cloudy</option>
+                        <option value="rain">Rain</option>
+                        <option value="snow">Snow</option>
+                        <option value="fog">Fog</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Location</h3>
+                <div class="filter-group">
+                    <label for="state-filter">State:</label>
+                    <select id="state-filter" class="filter-select">
+                        <option value="">All States</option>
+                        <option value="CA">California</option>
+                        <option value="TX">Texas</option>
+                        <option value="FL">Florida</option>
+                        <option value="NY">New York</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button id="apply-filters" class="btn-primary">Apply Filters</button>
+                <button id="reset-filters" class="btn-secondary">Reset</button>
+            </div>
+
+            <!-- Stats Panel -->
+            <div class="stats-panel">
+                <h3>Current View</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Total Accidents:</span>
+                    <span class="stat-value" id="total-accidents">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Hotspots:</span>
+                    <span class="stat-value" id="total-hotspots">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Risk Level:</span>
+                    <span class="stat-value" id="avg-risk">Low</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Fatal Accidents:</span>
+                    <span class="stat-value critical" id="fatal-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">This Week:</span>
+                    <span class="stat-value" id="week-accidents">0</span>
+                </div>
+            </div>
+
+            <!-- Trend Stats -->
+            <div class="stats-panel">
+                <h3>Trends & Analytics</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Weekly Change:</span>
+                    <span class="stat-value trend-down" id="week-trend">-8.2%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Peak Hour:</span>
+                    <span class="stat-value" id="peak-hour">5-6 PM</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">High-Risk Zones:</span>
+                    <span class="stat-value warning" id="risk-zones">7</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Weather Factor:</span>
+                    <span class="stat-value" id="weather-impact">Medium</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Prediction Accuracy:</span>
+                    <span class="stat-value success" id="accuracy">92.3%</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Map Container -->
+        <div class="map-container">
+            <div class="map-header">
+                <h2>Accident Heatmap & Analysis</h2>
+                <div class="map-controls">
+                    <button id="toggle-heatmap" class="btn-control active">
+                        <i class="fas fa-fire"></i> Heatmap
+                    </button>
+                    <button id="toggle-clusters" class="btn-control">
+                        <i class="fas fa-layer-group"></i> Clusters
+                    </button>
+                    <button id="toggle-satellite" class="btn-control">
+                        <i class="fas fa-satellite"></i> Satellite
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Map -->
+            <div id="map" class="map"></div>
+            
+            <!-- Map Legend -->
+            <div class="map-legend">
+                <div class="legend-item">
+                    <span class="legend-color severity-1"></span>
+                    <span>Low Severity</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color severity-2"></span>
+                    <span>Medium Severity</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color severity-3"></span>
+                    <span>High Severity</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color severity-4"></span>
+                    <span>Critical Severity</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Hotspot Detail Modal -->
+        <div id="hotspot-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                    <h3 id="modal-title">Accident Details</h3>
+                <span class="modal-close">&times;</span>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading accident data...</p>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Leaflet Heatmap Plugin -->
+    <script src="https://cdn.jsdelivr.net/gh/Leaflet/Leaflet.heat@v0.2.0/dist/leaflet-heat.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>

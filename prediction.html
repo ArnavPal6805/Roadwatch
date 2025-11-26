@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadWatch - Risk Prediction</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <img src="logo.png" alt="RoadWatch Logo" class="nav-logo">
+                <h1>RoadWatch</h1>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link">Dashboard</a>
+                <a href="reports.html" class="nav-link">Reports</a>
+                <a href="prediction.html" class="nav-link active">Prediction</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="reports-main">
+        <div class="reports-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-crystal-ball"></i> Risk Prediction Dashboard</h1>
+                    <p>Advanced predictive analytics for proactive road safety management</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="refreshPredictions()">
+                        <i class="fas fa-refresh"></i> Refresh Models
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportPredictions()">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Prediction Summary Cards -->
+            <div class="prediction-summary">
+                <div class="summary-card risk-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #dc3545 0%, #e55c6d 100%);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>High Risk Zones</h3>
+                        <div class="card-value">7</div>
+                        <div class="card-description">Areas requiring immediate attention</div>
+                    </div>
+                </div>
+
+                <div class="summary-card forecast-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #ffc107 0%, #ffd43b 100%);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>30-Day Forecast</h3>
+                        <div class="card-value">92%</div>
+                        <div class="card-description">Model confidence level</div>
+                    </div>
+                </div>
+
+                <div class="summary-card prevention-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #28a745 0%, #34d058 100%);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Prevention Score</h3>
+                        <div class="card-value">8.4/10</div>
+                        <div class="card-description">Current safety measures effectiveness</div>
+                    </div>
+                </div>
+
+                <div class="summary-card trend-card">
+                    <div class="card-icon" style="background: linear-gradient(135deg, #6f42c1 0%, #8a63d2 100%);">
+                        <i class="fas fa-trending-down"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Risk Trend</h3>
+                        <div class="card-value">-12%</div>
+                        <div class="card-description">Decreasing compared to last month</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction Charts -->
+            <div class="prediction-charts">
+                <div class="chart-row">
+                    <!-- Risk Forecast Chart -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Risk Forecast - Next 30 Days</h3>
+                            <select class="chart-filter" id="forecastType">
+                                <option value="overall">Overall Risk</option>
+                                <option value="weather">Weather-Related</option>
+                                <option value="traffic">Traffic-Related</option>
+                                <option value="infrastructure">Infrastructure</option>
+                            </select>
+                        </div>
+                        <canvas id="riskForecastChart"></canvas>
+                    </div>
+
+                    <!-- Zone Risk Distribution -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Zone Risk Distribution</h3>
+                            <select class="chart-filter" id="zoneTimeframe">
+                                <option value="current">Current</option>
+                                <option value="week">Next Week</option>
+                                <option value="month">Next Month</option>
+                            </select>
+                        </div>
+                        <canvas id="zoneRiskChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <!-- Predictive Factors -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Key Predictive Factors</h3>
+                            <button class="btn btn-sm" onclick="updateFactorsChart()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                        <canvas id="predictiveFactorsChart"></canvas>
+                    </div>
+
+                    <!-- Model Performance -->
+                    <div class="chart-container">
+                        <div class="chart-header">
+                            <h3>Model Performance Metrics</h3>
+                            <select class="chart-filter" id="modelMetric">
+                                <option value="accuracy">Accuracy</option>
+                                <option value="precision">Precision</option>
+                                <option value="recall">Recall</option>
+                                <option value="f1score">F1 Score</option>
+                            </select>
+                        </div>
+                        <canvas id="modelPerformanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Zones Table -->
+            <div class="risk-zones-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-map-marked-alt"></i> High-Risk Zone Analysis</h2>
+                    <div class="section-actions">
+                        <button class="btn btn-secondary" onclick="viewOnMap()">
+                            <i class="fas fa-map"></i> View on Map
+                        </button>
+                        <button class="btn btn-primary" onclick="generateRecommendations()">
+                            <i class="fas fa-lightbulb"></i> Get Recommendations
+                        </button>
+                    </div>
+                </div>
+
+                <div class="risk-zones-grid">
+                    <div class="zone-card critical">
+                        <div class="zone-header">
+                            <h4>Highway Junction A1-B2</h4>
+                            <span class="risk-level critical">Critical</span>
+                        </div>
+                        <div class="zone-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Risk Score:</span>
+                                <span class="detail-value">9.2/10</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Predicted Incidents:</span>
+                                <span class="detail-value">12-15 (next 30 days)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Primary Factors:</span>
+                                <span class="detail-value">Heavy Traffic, Poor Visibility</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Confidence:</span>
+                                <span class="detail-value">94%</span>
+                            </div>
+                        </div>
+                        <div class="zone-actions">
+                            <button class="btn-action urgent">Deploy Resources</button>
+                            <button class="btn-action">View Details</button>
+                        </div>
+                    </div>
+
+                    <div class="zone-card high">
+                        <div class="zone-header">
+                            <h4>Downtown Main St</h4>
+                            <span class="risk-level high">High</span>
+                        </div>
+                        <div class="zone-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Risk Score:</span>
+                                <span class="detail-value">7.8/10</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Predicted Incidents:</span>
+                                <span class="detail-value">8-10 (next 30 days)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Primary Factors:</span>
+                                <span class="detail-value">Pedestrian Traffic, Construction</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Confidence:</span>
+                                <span class="detail-value">89%</span>
+                            </div>
+                        </div>
+                        <div class="zone-actions">
+                            <button class="btn-action warning">Increase Monitoring</button>
+                            <button class="btn-action">View Details</button>
+                        </div>
+                    </div>
+
+                    <div class="zone-card high">
+                        <div class="zone-header">
+                            <h4>Industrial District Route</h4>
+                            <span class="risk-level high">High</span>
+                        </div>
+                        <div class="zone-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Risk Score:</span>
+                                <span class="detail-value">7.3/10</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Predicted Incidents:</span>
+                                <span class="detail-value">6-8 (next 30 days)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Primary Factors:</span>
+                                <span class="detail-value">Heavy Vehicles, Weather</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Confidence:</span>
+                                <span class="detail-value">86%</span>
+                            </div>
+                        </div>
+                        <div class="zone-actions">
+                            <button class="btn-action warning">Increase Monitoring</button>
+                            <button class="btn-action">View Details</button>
+                        </div>
+                    </div>
+
+                    <div class="zone-card medium">
+                        <div class="zone-header">
+                            <h4>Residential Area North</h4>
+                            <span class="risk-level medium">Medium</span>
+                        </div>
+                        <div class="zone-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Risk Score:</span>
+                                <span class="detail-value">5.6/10</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Predicted Incidents:</span>
+                                <span class="detail-value">3-5 (next 30 days)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Primary Factors:</span>
+                                <span class="detail-value">School Zone, Speed Limit</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Confidence:</span>
+                                <span class="detail-value">82%</span>
+                            </div>
+                        </div>
+                        <div class="zone-actions">
+                            <button class="btn-action info">Monitor</button>
+                            <button class="btn-action">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ML Model Information -->
+            <div class="model-info-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-brain"></i> Machine Learning Model Information</h2>
+                    <button class="btn btn-secondary" onclick="showModelDetails()">
+                        <i class="fas fa-info-circle"></i> Model Details
+                    </button>
+                </div>
+
+                <div class="model-grid">
+                    <div class="model-card">
+                        <h4>Primary Prediction Model</h4>
+                        <div class="model-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Algorithm:</span>
+                                <span class="stat-value">Random Forest Ensemble</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Accuracy:</span>
+                                <span class="stat-value">92.3%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Last Updated:</span>
+                                <span class="stat-value">2 hours ago</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Training Data:</span>
+                                <span class="stat-value">500K+ incidents</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="model-card">
+                        <h4>Weather Impact Model</h4>
+                        <div class="model-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Algorithm:</span>
+                                <span class="stat-value">Random Forest / Logistic Regression / SVM</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Accuracy:</span>
+                                <span class="stat-value">Varies by model</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Last Updated:</span>
+                                <span class="stat-value">Updated on model training</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Weather Data:</span>
+                                <span class="stat-value">Historical weather + incidents</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="model-card">
+                        <h4>Traffic Pattern Model</h4>
+                        <div class="model-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Algorithm:</span>
+                                <span class="stat-value">SVM / Logistic Regression / Random Forest</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Accuracy:</span>
+                                <span class="stat-value">91.1%</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Last Updated:</span>
+                                <span class="stat-value">1 hour ago</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Traffic Data:</span>
+                                <span class="stat-value">Real-time feeds</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/prediction.js"></script>
+</body>
+</html>
